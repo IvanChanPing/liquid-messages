@@ -62,6 +62,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest liquid-messages-debug.apk --prerelease \
+          gh release create latest liquid-messages-debug.apk --latest \
             --title "Latest build" --target "$GITHUB_SHA" \
             --notes "Debug APK built from ${GITHUB_SHA::7}. See CHANGELOG.md for what changed."
