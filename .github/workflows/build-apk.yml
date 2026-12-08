@@ -1,0 +1,67 @@
+# build-apk — builds the debug APK on every push to main, every pull request, and on demand
+# (Actions tab > Build APK > Run workflow). The APK is attached to the run as an artifact, and on
+# main it is also published to the "latest" release so it can be downloaded without signing in.
+# Signing: the fixed project debug key is restored from the LIQUID_MESSAGES_DEBUG_KEYSTORE_B64
+# secret, so every build installs over the previous one. Without the secret (e.g. forks) the
+# runner's own debug key is used and the APK will NOT install over the official builds.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore fixed signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.LIQUID_MESSAGES_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+            echo "LIQUID_MESSAGES_DEBUG_KEYSTORE_FILE=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+            echo "Using the fixed project signing key."
+          else
+            echo "::warning::No signing secret; this APK will not install over official builds."
+          fi
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk liquid-messages-debug.apk
+
+      - name: Show signing certificate
+        run: |
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs liquid-messages-debug.apk | grep -m1 'SHA-256'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liquid-messages-debug
+          path: liquid-messages-debug.apk
+
+      - name: Publish to the "latest" release (main only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest liquid-messages-debug.apk --prerelease \
+            --title "Latest build" --target "$GITHUB_SHA" \
+            --notes "Debug APK built from ${GITHUB_SHA::7}. See CHANGELOG.md for what changed."

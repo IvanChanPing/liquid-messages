@@ -6,6 +6,7 @@ send animation, long-press menus, contact page and Liquid Glass bars and buttons
 - Kotlin + Jetpack Compose, Android 13+ (minSdk 33), JDK 17, Android SDK 36.
 - Glass effect: Kyant Backdrop 1.0.6.
 - Build: `./gradlew :app:assembleDebug`.
+- Every push to `main` is built by GitHub Actions; the APK is on the [latest release](../../releases/tag/latest).
 
 The app ships with **sample data only**. It sends no SMS/RCS/iMessage and reads no contacts.
 All data comes through one plug point, described below, so real data can be connected

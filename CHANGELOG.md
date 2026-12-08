@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08 UTC — GitHub auto-build (.github/workflows/build-apk.yml)
+
+- Builds the debug APK on every push to main, every pull request and on demand; uploads it as a run artifact and, on main, to the "latest" release. Signs with the fixed project debug key restored from the repo secret LIQUID_MESSAGES_DEBUG_KEYSTORE_B64 (app/build.gradle.kts reads LIQUID_MESSAGES_DEBUG_KEYSTORE_FILE), so GitHub builds install over local ones (SHA-256 EE:B7:99:52...).
+
 ## 2026-12-08 UTC — README: how to plug in real data
 
 - README rewritten (old one described the first demo): build info, MessagesSource plug point with example, Conversation/ThreadItem field tables, message body formats (text, img:, vid:, voice:), receiving, known gap.

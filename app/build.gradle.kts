@@ -22,6 +22,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // fixedSigningKey — CI (GitHub Actions build-apk.yml) restores the project debug keystore from a
+    // secret and points here, so CI builds install over local ones. Local builds leave it unset and
+    // use the normal debug keystore (same key, SHA-256 EE:B7:99:52...).
+    signingConfigs {
+        getByName("debug") {
+            System.getenv("LIQUID_MESSAGES_DEBUG_KEYSTORE_FILE")?.let { storeFile = file(it) }
+        }
+    }
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
