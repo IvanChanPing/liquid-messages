@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09 UTC — No large "Messages" title when pinned chats show (c016df5d)
+
+- User: the real iPhone recording has no large Messages header. With the pinned row on screen the inbox now shows only the small centred "Messages" title (always visible); the large title stays only when there are no pinned chats (search, Unread, other folders), matching the earlier simulator captures.
+
 ## 2026-12-08 UTC — GitHub auto-build (.github/workflows/build-apk.yml)
 
 - Builds the debug APK on every push to main, every pull request and on demand; uploads it as a run artifact and, on main, to the "latest" release. Signs with the fixed project debug key restored from the repo secret LIQUID_MESSAGES_DEBUG_KEYSTORE_B64 (app/build.gradle.kts reads LIQUID_MESSAGES_DEBUG_KEYSTORE_FILE), so GitHub builds install over local ones (SHA-256 EE:B7:99:52...).

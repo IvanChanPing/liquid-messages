@@ -325,6 +325,10 @@ private fun MessagesApp() {
     var deleted by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var pinnedExtra by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var unpinned by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    // pinnedRowShown — the big pinned circles are on screen. The iPhone recording (iOS 26, with pinned chats)
+    // shows only the small centred "Messages" title then, no large title, so the large title is left out.
+    val pinnedRowShown = query.isBlank() && !searchFocused && !unreadOnly && inboxFolder == "Messages" &&
+        (Pinned.any { it.name !in unpinned && it.name !in deleted } || pinnedExtra.isNotEmpty())
     var markedUnread by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     var blocked by rememberSaveable { mutableStateOf(ArrayList(sourceConversations.filter { it.blocked }.map { it.name })) }
     var rowMenu by remember { mutableStateOf("") }
@@ -700,7 +704,7 @@ private fun MessagesApp() {
                             }
                         // largeTitle — iOS large "Messages" title; scrolls away with the list and
                         // the small centred title in the button row fades in (see collapsedTitle).
-                        if (!searchFocused) item(key = "largeTitle") {
+                        if (!searchFocused && !pinnedRowShown) item(key = "largeTitle") {
                             Text(
                                 if (unreadOnly) "Unread" else inboxFolder,
                                 fontSize = 34.sp,
@@ -959,7 +963,7 @@ private fun MessagesApp() {
                             Modifier.weight(1f).padding(horizontal = 12.dp).graphicsLayer {
                                 // collapsedTitle — fades in over the first 20-50px of scroll.
                                 alpha =
-                                    if (inboxState.firstVisibleItemIndex > 0) 1f
+                                    if (pinnedRowShown || inboxState.firstVisibleItemIndex > 0) 1f
                                     else ((inboxState.firstVisibleItemScrollOffset - 20f) / 30f).coerceIn(0f, 1f)
                             },
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
